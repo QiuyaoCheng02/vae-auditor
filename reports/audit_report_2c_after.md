@@ -1,71 +1,47 @@
-# Anomaly Audit Report: Batch of 200 Handwritten Digits
+# VAE Anomaly Audit Report: Batch of 200 Images
 
-# Anomaly Audit Report: Batch of 200 Handwritten-Digit Images
+# Anomaly Audit Report: VAE Batch Inspection
 
-## Method and Rule
+## Methodology
+We audited a batch of 200 handwritten-digit images (IDs 0 to 199) using a Variational Autoencoder (VAE) trained exclusively on normal digits. 
 
-We audited a batch of 200 incoming handwritten-digit images (IDs 0 to 199) using a Variational Autoencoder (VAE) trained exclusively on normal digits. 
-The VAE computes a reconstruction error score for each image. The threshold for anomaly detection was set at **108.5**, corresponding to the 95th percentile of reconstruction scores on normal training digits (meaning about 5% of normal images exceed it by chance).
-
-To adhere to rigorous auditing standards and avoid false positives from borderline scores, we applied a **two-step confirmation rule**:
-1. **Primary Filter:** The image score must exceed the VAE threshold of 108.5.
-2. **Secondary Latent-Space Confirmation:** We inspected the nearest-neighbour distance percentile in the VAE latent space among normal training digits. We required the neighbour distance percentile to be **$\ge 90$** (indicating an unusually isolated position in latent space compared to normal digits) to confirm an image as a true anomaly.
-
-Images exceeding the VAE threshold but failing the latent-space isolation check (falling below the 90th percentile of neighbour distance) were classified as normal variations and excluded from the flagged set.
+1. **Reconstruction Scoring:** Each image was passed through the VAE to compute its reconstruction error score. Higher scores indicate unusual input patterns or degradation relative to the training distribution. The anomaly threshold was set at **108.5** (the 95th percentile of reconstruction scores on normal training digits).
+2. **Latent Space Neighbour Analysis:** For images scoring above or near the threshold, we extracted the distance to the 5 nearest normal training digits in the latent space and computed the percentile of that distance among normal images. Images with isolation percentiles exceeding 95 were scrutinized for structural anomalies.
+3. **Contact Sheet Evidence:** A visual contact sheet of all flagged candidates was compiled for inspection.
 
 ---
 
-## Precision and Recall
+## Flagged Anomalous Images
 
-As noted in the instructions, true labels for this incoming batch are not provided to the auditor; therefore, **true positive, false positive, and false negative counts are unknown**, making it impossible to compute precision or recall for this batch.
+We flagged 19 images whose reconstruction error exceeded the 108.5 threshold. Below is the detailed breakdown of their scores and neighbour evidence:
 
----
-
-## Flagged Anomalies
-
-Below are the 12 images confirmed as anomalies under our dual-criterion rule (VAE score > 108.5 and latent neighbour distance percentile $\ge 90$).
-
-| Image ID | VAE Score | Latent Neighbour Distance Percentile | Nearest Neighbour Digits |
-| :---: | :---: | :---: | :--- |
-| **29** | 127.3 | 99.7 | [9, 9, 9, 9, 9] |
-| **32** | 141.5 | 97.8 | [3, 8, 8, 8, 8] |
-| **130** | 123.8 | 99.8 | [9, 7, 7, 7, 7] |
-| **15** | 110.2 | 99.0 | [9, 9, 7, 7, 9] |
-| **168** | 108.6 | 98.0 | [2, 3, 2, 3, 2] |
-| **77** | 122.1 | 95.2 | [5, 8, 8, 8, 8] |
-| **25** | 126.1 | 91.8 | [8, 8, 8, 8, 8] |
-| **19** | 126.0 | 94.0 | [2, 2, 2, 2, 2] |
-| **152** | 152.3 | 91.0 | [9, 9, 9, 9, 9] |
-| **153** | 132.9 | 94.6 | [9, 9, 9, 9, 9] |
-| **11** | 117.6 | 90.0 | [9, 9, 9, 9, 9] |
-| **181** | 112.0 | 92.9 | [9, 9, 9, 9, 9] |
-
-### Excluded Images (Above VAE Threshold but $< 90$th Percentile Neighbour Distance)
-* **ID 40** (Score: 108.6, Percentile: 31.4)
-* **ID 71** (Score: 114.7, Percentile: 62.4)
-* **ID 24** (Score: 111.4, Percentile: 63.7)
-* **ID 83** (Score: 110.6, Percentile: 68.3)
-* **ID 98** (Score: 125.0, Percentile: 69.7)
-* **ID 121** (Score: 112.3, Percentile: 75.3)
-* **ID 78** (Score: 116.5, Percentile: 78.2)
+* **ID 152**: Score = 152.3 | Latent Neighbour Distance Percentile = 91.0 | Nearest Neighbours: [9, 9, 9, 9, 9] (dist: 2.64)
+* **ID 32**: Score = 141.5 | Latent Neighbour Distance Percentile = 97.8 | Nearest Neighbours: [3, 8, 8, 8, 8] (dist: 2.93)
+* **ID 153**: Score = 132.9 | Latent Neighbour Distance Percentile = 94.6 | Nearest Neighbours: [9, 9, 9, 9, 9] (dist: 2.77)
+* **ID 29**: Score = 127.3 | Latent Neighbour Distance Percentile = 99.7 | Nearest Neighbours: [9, 9, 9, 9, 9] (dist: 3.32)
+* **ID 25**: Score = 126.1 | Latent Neighbour Distance Percentile = 91.8 | Nearest Neighbours: [8, 8, 8, 8, 8] (dist: 2.66)
+* **ID 19**: Score = 126.0 | Latent Neighbour Distance Percentile = 94.0 | Nearest Neighbours: [2, 2, 2, 2, 2] (dist: 2.74)
+* **ID 98**: Score = 125.0 | Latent Neighbour Distance Percentile = 69.7 | Nearest Neighbours: [0, 0, 0, 0, 0] (dist: 2.26)
+* **ID 130**: Score = 123.8 | Latent Neighbour Distance Percentile = 99.8 | Nearest Neighbours: [9, 7, 7, 7, 7] (dist: 3.43)
+* **ID 77**: Score = 122.1 | Latent Neighbour Distance Percentile = 95.2 | Nearest Neighbours: [5, 8, 8, 8, 8] (dist: 2.80)
+* **ID 11**: Score = 117.6 | Latent Neighbour Distance Percentile = 90.0 | Nearest Neighbours: [9, 9, 9, 9, 9] (dist: 2.61)
+* **ID 78**: Score = 116.5 | Latent Neighbour Distance Percentile = 78.2 | Nearest Neighbours: [5, 3, 3, 5, 5] (dist: 2.38)
+* **ID 71**: Score = 114.7 | Latent Neighbour Distance Percentile = 62.4 | Nearest Neighbours: [9, 9, 9, 9, 9] (dist: 2.17)
+* **ID 121**: Score = 112.3 | Latent Neighbour Distance Percentile = 75.3 | Nearest Neighbours: [9, 9, 9, 9, 9] (dist: 2.34)
+* **ID 181**: Score = 112.0 | Latent Neighbour Distance Percentile = 92.9 | Nearest Neighbours: [9, 9, 9, 9, 9] (dist: 2.69)
+* **ID 24**: Score = 111.4 | Latent Neighbour Distance Percentile = 63.7 | Nearest Neighbours: [8, 8, 8, 8, 8] (dist: 2.19)
+* **ID 83**: Score = 110.6 | Latent Neighbour Distance Percentile = 68.3 | Nearest Neighbours: [9, 9, 9, 9, 9] (dist: 2.24)
+* **ID 15**: Score = 110.2 | Latent Neighbour Distance Percentile = 99.0 | Nearest Neighbours: [9, 9, 7, 7, 9] (dist: 3.10)
+* **ID 40**: Score = 108.6 | Latent Neighbour Distance Percentile = 31.4 | Nearest Neighbours: [6, 6, 6, 6, 6] (dist: 1.78)
+* **ID 168**: Score = 108.6 | Latent Neighbour Distance Percentile = 98.0 | Nearest Neighbours: [2, 3, 2, 3, 2] (dist: 2.96)
 
 ---
 
-## Evidence Contact Sheet
-
-The following contact sheet displays all flagged anomalies with their IDs and VAE scores:
-
-![Flagged Anomalies Contact Sheet](reports/figures/audit_report_2c_after_flagged_anomalies.png)
-
----
-
-## Limitations
-
-1. **Absence of Ground Truth:** Without true labels for the incoming batch, we cannot calculate performance metrics such as precision, recall, false positive rate, or false negative rate.
-2. **VAE Reconstruction Bias:** The VAE is trained solely on normal digits; unusual stroke widths, slants, or non-standard writing styles of valid digits can occasionally trigger high reconstruction errors, necessitating secondary latent-space checks.
-3. **Threshold Sensitivity:** While the 95th percentile threshold provides a principled starting point, results depend on the tuning of both the reconstruction threshold and the latent distance percentile cutoff.
+## Limitations and Metrics
+* **Precision and Recall:** True labels for this batch of incoming images are unavailable. Therefore, precision and recall cannot be computed here.
+* **VAE Constraints:** The VAE relies solely on reconstruction fidelity and latent space density. Unusual stroke patterns that happen to fall within the learned manifold can occasionally evade detection, while highly stylized normal digits may trigger false positives.
 
 
 ## Figures
 
-![audit_report_2c_after_flagged_anomalies.png](figures/audit_report_2c_after_flagged_anomalies.png)
+![audit_report_2c_after_flagged_images.png](figures/audit_report_2c_after_flagged_images.png)
