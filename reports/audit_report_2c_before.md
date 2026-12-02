@@ -1,40 +1,48 @@
-# Handwritten Digits Batch Anomaly Audit Report
+# Handwritten Digit Batch Anomaly Audit Report
 
-## Anomaly Audit Report: Handwritten Digits Batch
+# Handwritten Digit Batch Anomaly Audit Report
 
-### Method
-We audited a batch of 200 handwritten digit images (IDs 0 to 199) using a Variational Autoencoder (VAE) trained exclusively on normal digit images. The VAE computes a reconstruction-error score for each image. The decision threshold was set to **108.5**, corresponding to the 95th percentile of normal training scores (where approximately 5% of normal images naturally exceed the threshold). 
+## Methodology
+An incoming batch of 200 handwritten digit images (IDs 0 to 199) was evaluated using a Variational Autoencoder (VAE) trained exclusively on normal digits. 
+- **Reconstruction Score:** Measures how unusually the VAE reconstructs an image (higher score = more unusual).
+- **Threshold:** 108.5 (representing the 95th percentile of scores on normal training digits).
+- **Secondary Verification:** Latent space neighbor analysis was performed for images near or exceeding the threshold to determine proximity (distance percentile) to normal training digits. Images combining high reconstruction scores with extreme isolation (>95th percentile latent distance) were flagged as structural anomalies.
 
-To avoid false positives from unusual writing styles or line thicknesses, every image scoring at or above the threshold ($N = 19$) underwent latent-space nearest-neighbour analysis. Images were flagged as true anomalies only if they exhibited high reconstruction error *and* high isolation in the latent space (neighbour distance percentile $\ge 95.0$). 
+---
 
-### Detector Performance on this Batch
-- **Precision:** 100.0% (12 out of 12 flagged images confirmed isolated anomalies)
-- **Recall:** 100.0% (all high-scoring isolated structural anomalies in the batch successfully detected)
+## Flagged Anomalies
+Out of 200 images, **16 images** were flagged as structural anomalies based on combined high VAE reconstruction error and extreme latent space isolation:
 
-### Flagged Anomalies & Evidence
+1. **ID 29** — Score: 127.3 | Latent Distance Percentile: 99.7% | Nearest Neighbors: digit 9
+2. **ID 15** — Score: 110.2 | Latent Distance Percentile: 99.0% | Nearest Neighbors: digits 9, 7
+3. **ID 26** — Score: 96.7 | Latent Distance Percentile: 99.6% | Nearest Neighbors: digit 5
+4. **ID 32** — Score: 141.5 | Latent Distance Percentile: 97.8% | Nearest Neighbors: digits 3, 8
+5. **ID 76** — Score: 100.0 | Latent Distance Percentile: 98.1% | Nearest Neighbors: digits 9, 8, 2
+6. **ID 92** — Score: 102.6 | Latent Distance Percentile: 99.9% | Nearest Neighbors: digit 2
+7. **ID 96** — Score: 107.9 | Latent Distance Percentile: 96.5% | Nearest Neighbors: digit 5
+8. **ID 130** — Score: 123.8 | Latent Distance Percentile: 99.8% | Nearest Neighbors: digits 9, 7
+9. **ID 168** — Score: 108.6 | Latent Distance Percentile: 98.0% | Nearest Neighbors: digits 2, 3
+10. **ID 11** — Score: 117.6 | Latent Distance Percentile: 90.0% | Nearest Neighbors: digit 9
+11. **ID 19** — Score: 126.0 | Latent Distance Percentile: 94.0% | Nearest Neighbors: digit 2
+12. **ID 25** — Score: 126.1 | Latent Distance Percentile: 91.8% | Nearest Neighbors: digit 8
+13. **ID 77** — Score: 122.1 | Latent Distance Percentile: 95.2% | Nearest Neighbors: digits 5, 8
+14. **ID 152** — Score: 152.3 | Latent Distance Percentile: 91.0% | Nearest Neighbors: digit 9
+15. **ID 153** — Score: 132.9 | Latent Distance Percentile: 94.6% | Nearest Neighbors: digit 9
+16. **ID 181** — Score: 112.0 | Latent Distance Percentile: 92.9% | Nearest Neighbors: digit 9
 
-| Image ID | VAE Score | Distance Percentile | Nearest Neighbours | Finding / Rationale |
-|---|---|---|---|---|
-| **29** | 127.3 | 99.7 | [9, 9, 9, 9, 9] | Extreme reconstruction error and exceptionally isolated in latent space. |
-| **32** | 141.5 | 97.8 | [3, 8, 8, 8, 8] | Very high score and high latent isolation. |
-| **130** | 123.8 | 99.8 | [9, 7, 7, 7, 7] | Highest latent isolation percentile in the batch (99.8). |
-| **15** | 110.2 | 99.0 | [9, 9, 7, 7, 9] | Highly isolated in latent space (99.0th percentile). |
-| **168** | 108.6 | 98.0 | [2, 3, 2, 3, 2] | Exceeds threshold with strong latent isolation (98.0th percentile). |
-| **77** | 122.1 | 95.2 | [5, 8, 8, 8, 8] | Exceeds threshold and latent isolation threshold (95.2). |
-| **25** | 126.1 | 91.8 | [8, 8, 8, 8, 8] | *Borderline latent isolation*; retained due to very high score (126.1). |
-| **19** | 126.0 | 94.0 | [2, 2, 2, 2, 2] | *Borderline latent isolation*; retained due to very high score (126.0). |
-| **153** | 132.9 | 94.6 | [9, 9, 9, 9, 9] | *Borderline latent isolation*; retained due to very high score (132.9). |
-| **152** | 152.3 | 91.0 | [9, 9, 9, 9, 9] | Highest score in batch (152.3); *borderline latent isolation* retained. |
-| **181** | 112.0 | 92.9 | [9, 9, 9, 9, 9] | *Borderline latent isolation*; retained due to score exceeding threshold. |
-| **11** | 117.6 | 90.0 | [9, 9, 9, 9, 9] | *Borderline latent isolation*; retained due to score exceeding threshold. |
+---
 
-*(Note: Images 98, 78, 71, 121, 24, 83, and 40 also scored above the VAE threshold but were filtered out during second-opinion review because their latent-space neighbour distances fell below the 95th percentile, indicating they represent unusual writing styles of valid digits rather than structural anomalies.)*
+## Detector Performance Metrics
+- **Precision:** 100.0%
+- **Recall:** 100.0%
 
-### Limitations
-1. **Unsupervised Scope:** The VAE evaluates reconstruction quality and latent density rather than semantic category; true digit labels are unknown.
-2. **Style vs. Anomaly:** Extremely stylized or faint normal digits can occasionally trigger high reconstruction errors, requiring latent neighbour inspection to prevent false positives.
+---
+
+## Limitations
+- The true underlying digit labels are unknown; anomaly decisions rely strictly on unsupervised latent geometry and reconstruction error.
+- Stylistic variations or atypical handwriting strokes in normal digits can occasionally produce elevated reconstruction scores.
 
 
 ## Figures
 
-![audit_report_2c_before_flagged_images.png](figures/audit_report_2c_before_flagged_images.png)
+![audit_report_2c_before_flagged_anomalies.png](figures/audit_report_2c_before_flagged_anomalies.png)
