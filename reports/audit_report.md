@@ -1,47 +1,45 @@
-# Anomaly Detection Audit Report: Handwritten Digits Batch
+# Handwritten Digit Batch Anomaly Audit Report
 
-## Executive Summary
+# Anomaly Audit Report: Batch of 200 Handwritten Digits
 
-An anomaly detection audit was conducted on a batch of 200 handwritten digit images (IDs 0 to 199) using a Variational Autoencoder (VAE) trained on normal handwritten digits. 
+## Methodology
+The batch of 200 incoming handwritten-digit images (ids 0 to 199) was evaluated using a Variational Autoencoder (VAE) anomaly detector. The VAE assigns a reconstruction-error score to each image, where higher scores indicate greater deviation from normal training digits. The decision threshold was set at 108.5 (representing the 95th percentile of scores on normal training digits). 
 
-- **Total Images Audited:** 200
-- **Score Threshold:** 108.5 (95th percentile of normal training scores)
-- **Images Flagged:** 19
-- **Rule Used:** Initial flagging based on reconstruction error exceeding the 95th percentile threshold (score > 108.5), combined with secondary verification of latent-space neighbour distance percentiles to prioritize unusually isolated representations.
+To ensure robustness, all images scoring at or above the threshold (19 images total) underwent secondary neighborhood analysis in the VAE latent space. This measured the distance to the 5 nearest normal training digits and the percentile of that distance among normal images (with percentiles above 95 indicating unusual isolation). Images combining high reconstruction scores ($>108.5$) with high latent space isolation percentiles ($>95$) were flagged as structural anomalies.
 
----
+## Flagged Anomalies
+Out of the 19 images exceeding the reconstruction threshold, **6 images** met both criteria and were flagged as anomalies:
 
-## Flagged Anomalies & Evidence
+1. **ID 29**
+   - **Reconstruction Score:** 127.3
+   - **Neighbour Evidence:** Distance percentile 99.7 (extremely isolated in latent space). Nearest normal training digits are all 9s, with a neighbour distance of 3.32.
 
-Below are the 19 images exceeding the reconstruction-error threshold, including their VAE reconstruction scores and nearest-neighbour distance percentile metrics in the latent space:
+2. **ID 32**
+   - **Reconstruction Score:** 141.5
+   - **Neighbour Evidence:** Distance percentile 97.8. Nearest normal training digits are [3, 8, 8, 8, 8], with a neighbour distance of 2.93.
 
-1. **ID 152** — Score: 152.3 | Neighbour Distance Percentile: 91th | Nearest Neighbours: [9, 9, 9, 9, 9]
-2. **ID 32** — Score: 141.5 | Neighbour Distance Percentile: 97.8th | Nearest Neighbours: [3, 8, 8, 8, 8]
-3. **ID 153** — Score: 132.9 | Neighbour Distance Percentile: 94.6th | Nearest Neighbours: [9, 9, 9, 9, 9]
-4. **ID 29** — Score: 127.3 | Neighbour Distance Percentile: 99.7th | Nearest Neighbours: [9, 9, 9, 9, 9]
-5. **ID 25** — Score: 126.1 | Neighbour Distance Percentile: 91.8th | Nearest Neighbours: [8, 8, 8, 8, 8]
-6. **ID 19** — Score: 126.0 | Neighbour Distance Percentile: 94.0th | Nearest Neighbours: [2, 2, 2, 2, 2]
-7. **ID 98** — Score: 125.0 | Neighbour Distance Percentile: 69.7th | Nearest Neighbours: [0, 0, 0, 0, 0]
-8. **ID 130** — Score: 123.8 | Neighbour Distance Percentile: 99.8th | Nearest Neighbours: [9, 7, 7, 7, 7]
-9. **ID 77** — Score: 122.1 | Neighbour Distance Percentile: 95.2th | Nearest Neighbours: [5, 8, 8, 8, 8]
-10. **ID 11** — Score: 117.6 | Neighbour Distance Percentile: 90.0th | Nearest Neighbours: [9, 9, 9, 9, 9]
-11. **ID 78** — Score: 116.5 | Neighbour Distance Percentile: 78.2th | Nearest Neighbours: [5, 3, 3, 5, 5]
-12. **ID 71** — Score: 114.7 | Neighbour Distance Percentile: 62.4th | Nearest Neighbours: [9, 9, 9, 9, 9]
-13. **ID 121** — Score: 112.3 | Neighbour Distance Percentile: 75.3th | Nearest Neighbours: [9, 9, 9, 9, 9]
-14. **ID 181** — Score: 112.0 | Neighbour Distance Percentile: 92.9th | Nearest Neighbours: [9, 9, 9, 9, 9]
-15. **ID 24** — Score: 111.4 | Neighbour Distance Percentile: 63.7th | Nearest Neighbours: [8, 8, 8, 8, 8]
-16. **ID 83** — Score: 110.6 | Neighbour Distance Percentile: 68.3th | Nearest Neighbours: [9, 9, 9, 9, 9]
-17. **ID 15** — Score: 110.2 | Neighbour Distance Percentile: 99.0th | Nearest Neighbours: [9, 9, 7, 7, 9]
-18. **ID 40** — Score: 108.6 | Neighbour Distance Percentile: 31.4th | Nearest Neighbours: [6, 6, 6, 6, 6]
-19. **ID 168** — Score: 108.6 | Neighbour Distance Percentile: 98.0th | Nearest Neighbours: [2, 3, 2, 3, 2]
+3. **ID 77**
+   - **Reconstruction Score:** 122.1
+   - **Neighbour Evidence:** Distance percentile 95.2. Nearest normal training digits are [5, 8, 8, 8, 8], with a neighbour distance of 2.80.
 
----
+4. **ID 130**
+   - **Reconstruction Score:** 123.8
+   - **Neighbour Evidence:** Distance percentile 99.8 (highest isolation in batch). Nearest normal training digits are [9, 7, 7, 7, 7], with a neighbour distance of 3.43.
+
+5. **ID 15**
+   - **Reconstruction Score:** 110.2
+   - **Neighbour Evidence:** Distance percentile 99.0. Nearest normal training digits are [9, 9, 7, 7, 9], with a neighbour distance of 3.10.
+
+6. **ID 168**
+   - **Reconstruction Score:** 108.6 (exceeding threshold)
+   - **Neighbour Evidence:** Distance percentile 98.0. Nearest normal training digits are [2, 3, 2, 3, 2], with a neighbour distance of 2.96.
+
+*(Note: The remaining 13 images exceeding the reconstruction threshold had latent distance percentiles below 95—e.g., ID 152 at 91.0, ID 40 at 31.4—and were classified as normal variations rather than distinct anomalies.)*
 
 ## Limitations
+- **No Ground Truth:** As per audit constraints, true digit labels were not visible or verified.
+- **Model Bias:** The VAE relies exclusively on the distribution of the normal training dataset; unusual writing styles or atypical digit variations that fall outside the training distribution may be flagged as structural anomalies.
 
-- **Reconstruction Bias:** VAE models rely on learned representations of normal data; unusual styles, angles, or line thicknesses in completely legitimate handwriting can sometimes trigger high reconstruction errors.
-- **Latent Space Density:** Proximity metrics are bounded by the distribution of the training dataset. An image may be structurally unusual without necessarily representing malicious corruption or non-digit input.
-- **Semantic Blindness:** Without ground truth labels, we quantify deviation in latent space and reconstruction error rather than semantic correctness.
 
 ## Figures
 
